@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首行缩进 - 在线中文段落排版工具（首行缩进两字符） | DuanLuo.cn</title>
+<meta name="description" content="在线中文首行缩进工具：一键给段落添加首行缩进两个字符（全角空格或 HTML text-indent:2em），支持清理空行、合并断行、中文标点修正，适合公众号、博客、Word 排版。">
+<meta name="keywords" content="首行缩进,中文排版,段落缩进,公众号排版,text-indent">
+<link rel="canonical" href="https://duanluo.cn/indent.html">
+<meta property="og:title" content="首行缩进 - 在线中文段落排版工具 | DuanLuo.cn">
+<meta property="og:description" content="一键中文首行缩进、清理空行、转换标点，可输出 HTML。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/indent.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="count.html">段落统计</a>
+      <a href="split.html">拆分合并</a>
+      <a href="indent.html" class="active">首行缩进</a>
+      <a href="dedupe.html">段落去重</a>
+      <a href="shuffle.html">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>中文首行缩进排版</h1>
+    <p class="desc">中文写作规范要求段首空两格。本工具一键完成：合并硬换行 → 清理空行 → 首行缩进 → （可选）标点修正，输出纯文本或带 text-indent 的 HTML。</p>
+  </div>
+
+  <section class="card">
+    <div class="opts">
+      <label>缩进方式
+        <select id="optIndentMode">
+          <option value="fw" selected>全角空格（　　，纯文本用）</option>
+          <option value="html">HTML（text-indent:2em）</option>
+          <option value="none">不缩进（仅清理）</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optBlank" checked> 段与段之间空一行</label>
+      <label><input type="checkbox" id="optFixPunct" checked> 中文标点修正（, ; : ! ? → 全角）</label>
+    </div>
+
+    <p class="field-label">输入文本</p>
+    <textarea id="input" placeholder="粘贴需要排版的中文段落..."></textarea>
+
+    <div class="btn-row">
+      <button class="purple" onclick="run()">一键排版</button>
+      <button class="gray" onclick="swapIO()">结果放回输入区</button>
+      <button class="gray" onclick="clearAll()">清空</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+
+    <p class="field-label">排版结果</p>
+    <textarea id="output" placeholder="排版后的结果..."></textarea>
+
+    <div class="btn-row">
+      <button onclick="copyOut()">复制结果</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+    </div>
+  </section>
+
+  <div class="related">
+    其他段落工具：
+    <a href="index.html">WordPress 格式化</a>
+    <a href="count.html">段落统计</a>
+    <a href="split.html">拆分合并</a>
+    <a href="dedupe.html">去重</a>
+    <a href="shuffle.html">打乱</a>
+  </div>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
+
+<script>
+function run(){
+  var raw = document.getElementById('input').value.replace(/\r/g, '');
+  var status = document.getElementById('status');
+
+  if (!raw.trim()) {
+    status.textContent = '请先输入文本';
+    return;
+  }
+
+  var mode = document.getElementById('optIndentMode').value;
+  var blank = document.getElementById('optBlank').checked;
+  var fixPunct = document.getElementById('optFixPunct').checked;
+
+  // 空行分段 + 合并硬换行 → 得到干净的段落数组
+  var paragraphs = raw.split(/\n\s*\n/).map(joinSmart).filter(Boolean);
+
+  if (fixPunct) {
+    paragraphs = paragraphs.map(fixChinesePunct);
+  }
+
+  var out;
+  if (mode === 'html') {
+    out = paragraphs.map(function(p){
+      return '<p style="text-indent:2em">' + escapeHtml(p) + '</p>';
+    }).join('\n');
+  } else {
+    var prefix = (mode === 'fw') ? '\u3000\u3000' : '';
+    out = paragraphs.map(function(p){ return prefix + p; }).join(blank ? '\n\n' : '\n');
+  }
+
+  document.getElementById('output').value = out;
+  status.textContent = '已排版 ' + paragraphs.length + ' 个段落';
+}
+
+function swapIO(){
+  var out = document.getElementById('output').value;
+  if (!out) return;
+  document.getElementById('input').value = out;
+  document.getElementById('status').textContent = '已把结果放回输入区';
+}
+
+function copyOut(){
+  copyText(document.getElementById('output').value, document.getElementById('copyTip'));
+}
+
+function clearAll(){
+  document.getElementById('input').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('status').textContent = '';
+}
+</script>
+
+</body>
+</html>

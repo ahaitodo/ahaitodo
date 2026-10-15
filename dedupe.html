@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>段落去重 - 在线删除重复段落、文本去重工具 | DuanLuo.cn</title>
+<meta name="description" content="在线段落去重工具：批量删除文本中的重复段落或重复行，可忽略空白与大小写差异，支持结果排序，适合整理素材、清理重复内容。">
+<meta name="keywords" content="段落去重,文本去重,删除重复段落,重复行清理,文章去重">
+<link rel="canonical" href="https://duanluo.cn/dedupe.html">
+<meta property="og:title" content="段落去重 - 在线删除重复段落工具 | DuanLuo.cn">
+<meta property="og:description" content="批量删除重复段落，忽略空白差异，支持排序输出。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/dedupe.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="count.html">段落统计</a>
+      <a href="split.html">拆分合并</a>
+      <a href="indent.html">首行缩进</a>
+      <a href="dedupe.html" class="active">段落去重</a>
+      <a href="shuffle.html">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>段落去重</h1>
+    <p class="desc">粘贴内容，自动删除重复的段落（或重复行）。默认忽略空格、换行等空白差异，「段落 A」和「段落　A」会被认定为同一条。</p>
+  </div>
+
+  <section class="card">
+    <div class="opts">
+      <label>分段方式
+        <select id="optMode">
+          <option value="blank" selected>按空行分段（文章段落）</option>
+          <option value="line">按换行分段（每行一条）</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optIgnoreWs" checked> 忽略空白差异</label>
+      <label><input type="checkbox" id="optIgnoreCase"> 忽略大小写</label>
+      <label><input type="checkbox" id="optSort"> 结果按字典序排序</label>
+    </div>
+
+    <p class="field-label">输入文本</p>
+    <textarea id="input" placeholder="粘贴需要去重的段落或清单..."></textarea>
+
+    <div class="btn-row">
+      <button class="purple" onclick="run()">开始去重</button>
+      <button class="gray" onclick="swapIO()">结果放回输入区</button>
+      <button class="gray" onclick="clearAll()">清空</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+
+    <p class="field-label">去重结果</p>
+    <textarea id="output" placeholder="去重后的结果..."></textarea>
+
+    <div class="btn-row">
+      <button onclick="copyOut()">复制结果</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+    </div>
+  </section>
+
+  <div class="related">
+    其他段落工具：
+    <a href="index.html">WordPress 格式化</a>
+    <a href="count.html">段落统计</a>
+    <a href="split.html">拆分合并</a>
+    <a href="indent.html">首行缩进</a>
+    <a href="shuffle.html">打乱</a>
+  </div>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
+
+<script>
+function run(){
+  var raw = document.getElementById('input').value.replace(/\r/g, '');
+  var status = document.getElementById('status');
+
+  if (!raw.trim()) {
+    status.textContent = '请先输入文本';
+    return;
+  }
+
+  var mode = document.getElementById('optMode').value;
+  var ignoreWs = document.getElementById('optIgnoreWs').checked;
+  var ignoreCase = document.getElementById('optIgnoreCase').checked;
+  var sortOut = document.getElementById('optSort').checked;
+
+  var items;
+  if (mode === 'blank') {
+    items = raw.split(/\n\s*\n/).map(joinSmart).filter(Boolean);
+  } else {
+    items = raw.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+  }
+
+  var seen = {};
+  var kept = [];
+  var dup = 0;
+
+  for (var i = 0; i < items.length; i++) {
+    var key = items[i];
+    if (ignoreWs) key = key.replace(/\s+/g, '');
+    if (ignoreCase) key = key.toLowerCase();
+    if (seen[key]) { dup++; continue; }
+    seen[key] = true;
+    kept.push(items[i]);
+  }
+
+  if (sortOut) {
+    kept.sort(function(a, b){ return a.localeCompare(b, 'zh'); });
+  }
+
+  var sep = (mode === 'blank') ? '\n\n' : '\n';
+  document.getElementById('output').value = kept.join(sep);
+  status.textContent = '原 ' + items.length + ' 条 → 删除重复 ' + dup + ' 条 → 剩余 ' + kept.length + ' 条';
+}
+
+function swapIO(){
+  var out = document.getElementById('output').value;
+  if (!out) return;
+  document.getElementById('input').value = out;
+  document.getElementById('status').textContent = '已把结果放回输入区';
+}
+
+function copyOut(){
+  copyText(document.getElementById('output').value, document.getElementById('copyTip'));
+}
+
+function clearAll(){
+  document.getElementById('input').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('status').textContent = '';
+}
+</script>
+
+</body>
+</html>

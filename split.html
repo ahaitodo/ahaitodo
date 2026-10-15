@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>段落拆分与合并 - 在线长段落拆分、断行合并工具 | DuanLuo.cn</title>
+<meta name="description" content="在线段落拆分合并工具：把被硬换行拆散的文本智能合并成自然段；把超长段落按句末标点拆分成合适长度的小段。支持自定义每段最大字数。">
+<meta name="keywords" content="段落拆分,段落合并,长段落拆分,断行合并,段落换行">
+<link rel="canonical" href="https://duanluo.cn/split.html">
+<meta property="og:title" content="段落拆分与合并 - 在线工具 | DuanLuo.cn">
+<meta property="og:description" content="断行文本合并成自然段，超长段落按标点智能拆分。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/split.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="count.html">段落统计</a>
+      <a href="split.html" class="active">拆分合并</a>
+      <a href="indent.html">首行缩进</a>
+      <a href="dedupe.html">段落去重</a>
+      <a href="shuffle.html">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>段落拆分 / 合并</h1>
+    <p class="desc">两个方向：<b>合并</b> —— 从网页、PDF 复制来的文本常被硬换行切成很多行，一键还原成自然段；<b>拆分</b> —— 一段到底的长文按句末标点拆成便于阅读的小段。</p>
+  </div>
+
+  <section class="card">
+    <div class="opts">
+      <label><input type="radio" name="mode" value="merge" checked onchange="switchMode()"> 合并段落（断行 → 自然段）</label>
+      <label><input type="radio" name="mode" value="split" onchange="switchMode()"> 拆分长段落（按句拆分）</label>
+      <label><input type="checkbox" id="optBlank" checked> 段与段之间空一行</label>
+      <label id="rowMaxLen" style="display:none">每段最多
+        <input type="number" id="optMaxLen" value="200" min="50" max="2000" style="width:72px"> 字
+      </label>
+      <label id="rowOneSentence" style="display:none">
+        <input type="checkbox" id="optOneSentence"> 每个句子单独成段
+      </label>
+    </div>
+
+    <p class="field-label">输入文本</p>
+    <textarea id="input" placeholder="粘贴需要处理的文本..."></textarea>
+
+    <div class="btn-row">
+      <button class="purple" onclick="run()">开始处理</button>
+      <button class="gray" onclick="swapIO()">结果放回输入区</button>
+      <button class="gray" onclick="clearAll()">清空</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+
+    <p class="field-label">处理结果</p>
+    <textarea id="output" placeholder="处理后的结果..."></textarea>
+
+    <div class="btn-row">
+      <button onclick="copyOut()">复制结果</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+    </div>
+  </section>
+
+  <div class="related">
+    其他段落工具：
+    <a href="index.html">WordPress 格式化</a>
+    <a href="count.html">段落统计</a>
+    <a href="indent.html">首行缩进</a>
+    <a href="dedupe.html">去重</a>
+    <a href="shuffle.html">打乱</a>
+  </div>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
+
+<script>
+function switchMode(){
+  var mode = document.querySelector('input[name=mode]:checked').value;
+  document.getElementById('rowMaxLen').style.display = (mode === 'split') ? 'flex' : 'none';
+  document.getElementById('rowOneSentence').style.display = (mode === 'split') ? 'flex' : 'none';
+}
+
+function run(){
+  var raw = document.getElementById('input').value.replace(/\r/g, '');
+  var status = document.getElementById('status');
+
+  if (!raw.trim()) {
+    status.textContent = '请先输入文本';
+    return;
+  }
+
+  var mode = document.querySelector('input[name=mode]:checked').value;
+  var sep = document.getElementById('optBlank').checked ? '\n\n' : '\n';
+  var blocks = raw.split(/\n\s*\n/).map(joinSmart).filter(Boolean);
+
+  if (mode === 'merge') {
+    var merged = blocks.join(sep);
+    document.getElementById('output').value = merged;
+    status.textContent = '已把 ' + raw.split('\n').length + ' 行合并为 ' + blocks.length + ' 个段落';
+    return;
+  }
+
+  // 拆分模式
+  var maxLen = parseInt(document.getElementById('optMaxLen').value) || 200;
+  var onePer = document.getElementById('optOneSentence').checked;
+  var result = [];
+
+  for (var i = 0; i < blocks.length; i++) {
+    var sents = splitSentences(blocks[i]);
+    if (onePer) {
+      result = result.concat(sents);
+      continue;
+    }
+    var cur = '';
+    for (var j = 0; j < sents.length; j++) {
+      var s = sents[j];
+      if (cur && (cur.length + s.length) > maxLen) {
+        result.push(cur);
+        cur = s;
+      } else {
+        cur += s;
+      }
+    }
+    if (cur) result.push(cur);
+  }
+
+  document.getElementById('output').value = result.join(sep);
+  status.textContent = '原 ' + blocks.length + ' 段 → 拆分为 ' + result.length + ' 段';
+}
+
+function swapIO(){
+  var out = document.getElementById('output').value;
+  if (!out) return;
+  document.getElementById('input').value = out;
+  document.getElementById('status').textContent = '已把结果放回输入区';
+}
+
+function copyOut(){
+  copyText(document.getElementById('output').value, document.getElementById('copyTip'));
+}
+
+function clearAll(){
+  document.getElementById('input').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('status').textContent = '';
+}
+
+switchMode();
+</script>
+
+</body>
+</html>

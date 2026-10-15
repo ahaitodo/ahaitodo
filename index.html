@@ -3,234 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>段落 - 在线文本排版工具 | DuanLuo.cn</title>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-:root{
---bg:#f7f8fa;
---surface:#fff;
---text:#1a1a2e;
---border:#ddd;
---muted:#888;
+<title>段落 - 在线段落工具集｜格式化、统计、拆分、排版 | DuanLuo.cn</title>
+<meta name="description" content="段落工具集：WordPress 博文智能格式化、段落字数统计、段落拆分合并、中文首行缩进排版、段落去重与打乱。所有处理均在浏览器本地完成，免费、无需注册。">
+<meta name="keywords" content="段落,段落格式化,段落工具,WordPress格式化,段落统计,段落排版,首行缩进,段落去重">
+<link rel="canonical" href="https://duanluo.cn/">
+<meta property="og:title" content="段落 - 在线段落工具集 | DuanLuo.cn">
+<meta property="og:description" content="WordPress 博文格式化、段落统计、拆分合并、首行缩进、去重打乱等在线段落工具。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "段落 DuanLuo.cn",
+  "url": "https://duanluo.cn/",
+  "description": "在线段落工具集：格式化、统计、拆分、排版、去重"
 }
-
-.dark{
---bg:#111;
---surface:#1e1e1e;
---text:#e0e0e0;
---border:#333;
---muted:#666;
-}
-
-body{
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-background:var(--bg);
-color:var(--text);
-line-height:1.6;
-transition:.3s;
-}
-
-.wrap{
-max-width:1100px;
-margin:auto;
-padding:24px 20px;
-}
-
-header{
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding-bottom:20px;
-border-bottom:1px solid var(--border);
-margin-bottom:24px;
-}
-
-.brand h1{font-size:24px}
-.brand span{font-size:12px;color:var(--muted)}
-
-button{
-padding:10px 20px;
-border:none;
-border-radius:4px;
-cursor:pointer;
-background:#0073aa;
-color:#fff;
-font-size:14px;
-}
-
-button:hover{opacity:.9}
-button.gray{background:#888}
-button.purple{background:#8e44ad}
-
-.opts{
-background:var(--surface);
-border:1px solid var(--border);
-padding:14px;
-border-radius:6px;
-display:flex;
-flex-wrap:wrap;
-gap:14px;
-margin-bottom:18px;
-font-size:14px;
-}
-
-.opts label{
-display:flex;
-align-items:center;
-gap:6px;
-}
-
-textarea{
-width:100%;
-height:280px;
-padding:12px;
-font-family:Consolas,monospace;
-font-size:13px;
-border:1px solid var(--border);
-border-radius:4px;
-background:var(--surface);
-color:var(--text);
-resize:vertical;
-margin-bottom:12px;
-line-height:1.7;
-}
-
-.btn-row{
-display:flex;
-gap:10px;
-flex-wrap:wrap;
-margin-bottom:14px;
-}
-
-.preview{
-display:none;
-background:var(--surface);
-border:1px solid var(--border);
-padding:18px;
-border-radius:4px;
-line-height:1.8;
-}
-
-.preview h2,.preview h3{
-color:#0073aa;
-margin:.6em 0;
-}
-
-.preview p{
-margin-bottom:1em;
-}
-
-footer{
-text-align:center;
-margin-top:40px;
-padding-top:20px;
-border-top:1px solid var(--border);
-font-size:12px;
-color:var(--muted);
-}
-
-.copy-tip{
-display:none;
-color:green;
-font-size:12px;
-}
-
-@media(max-width:700px){
-.btn-row{
-flex-direction:column;
-}
-button{
-width:100%;
-}
-}
-</style>
+</script>
 </head>
 <body>
 
-<div class="wrap">
-
-<header>
-    <div class="brand">
-        <h1>段落</h1>
-        <span>DuanLuo.cn</span>
-    </div>
-    <button onclick="toggleTheme()" id="themeToggle">🌙</button>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html" class="active">首页</a>
+      <a href="count.html">段落统计</a>
+      <a href="split.html">拆分合并</a>
+      <a href="indent.html">首行缩进</a>
+      <a href="dedupe.html">段落去重</a>
+      <a href="shuffle.html">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
 </header>
 
-<h2 style="margin-bottom:16px;color:#0073aa;">
-WordPress 博文格式化工具 — 智能识别版
-</h2>
+<main class="wrap">
 
-<div class="opts">
-    <label>
+  <div class="hero">
+    <h1>在线段落工具集 —— 格式化、统计、拆分、排版一站式搞定</h1>
+    <p>服务于写作者、编辑和站长：把杂乱文本整理成规范段落，统计段落字数，拆分合并长段落，一键处理中文排版。全部在浏览器本地完成，不上传任何内容。</p>
+  </div>
+
+  <section class="card" id="tool">
+    <h2 class="section-title" style="margin-top:0">WordPress 博文格式化工具 — 智能识别版</h2>
+
+    <div class="opts">
+      <label>
         子标题最大字数
-        <input type="number" id="maxLen" value="80" min="30" max="200" style="width:60px">
-    </label>
+        <input type="number" id="maxLen" value="80" min="30" max="200" style="width:64px">
+      </label>
 
-    <label>
+      <label>
         <input type="checkbox" id="wrapStrongH2" checked>
         H2 加 strong
-    </label>
+      </label>
 
-    <label>
+      <label>
         <input type="checkbox" id="wrapStrongH3" checked>
         H3 加 strong
-    </label>
+      </label>
 
-    <label>
+      <label>
         <input type="checkbox" id="addSpace" checked>
-        标题/段落间加 &nbsp;
-    </label>
+        标题/段落间加 &amp;nbsp;
+      </label>
 
-    <label>
+      <label>
         <input type="checkbox" id="autoPreview" checked>
         实时预览
-    </label>
-</div>
+      </label>
 
-<h3 style="margin-bottom:8px;">输入区</h3>
-<textarea id="input" placeholder="在这里粘贴原始内容..."></textarea>
+      <label title="开启后，形如「1.」「一、」「（2）」开头的行也会识别为小标题">
+        <input type="checkbox" id="numHeadings">
+        识别数字序号小标题
+      </label>
+    </div>
 
-<div class="btn-row">
-    <button class="purple" onclick="smartFormat()">智能格式化</button>
-    <button class="gray" onclick="clearAll()">清空</button>
-</div>
+    <p class="field-label">输入区</p>
+    <textarea id="input" placeholder="在这里粘贴原始内容（第一行作为 H2 大标题，其余自动识别小标题与段落）..."></textarea>
 
-<h3 style="margin-bottom:8px;">输出结果</h3>
-<textarea id="output" placeholder="生成后的 HTML..."></textarea>
+    <div class="btn-row">
+      <button class="purple" onclick="smartFormat()">智能格式化</button>
+      <button class="gray" onclick="clearAll()">清空</button>
+    </div>
 
-<div class="btn-row">
-    <button onclick="copyOutput()">复制输出</button>
-    <span class="copy-tip" id="copyTip">✅ 已复制</span>
-    <button class="purple" onclick="downloadOutput()">下载 HTML</button>
-</div>
+    <p class="field-label">输出结果</p>
+    <textarea id="output" placeholder="生成后的 HTML 代码..."></textarea>
 
-<div id="preview" class="preview"></div>
+    <div class="btn-row">
+      <button onclick="copyOutput()">复制输出</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+      <button class="purple" onclick="downloadOutput()">下载 HTML</button>
+    </div>
 
-<footer>
-    <a href="https://duanluo.cn" target="_blank">DuanLuo.cn</a>
-</footer>
+    <div id="preview" class="preview"></div>
+  </section>
 
-</div>
+  <h2 class="section-title">更多段落工具</h2>
+  <div class="tool-grid">
+    <a class="tool-card" href="count.html">
+      <div class="ico">📊</div>
+      <h3>段落统计计数器</h3>
+      <p>实时统计字数、段落数、句数、阅读时长，附逐段明细表。</p>
+    </a>
+    <a class="tool-card" href="split.html">
+      <div class="ico">✂️</div>
+      <h3>段落拆分 / 合并</h3>
+      <p>把硬换行文本合并成自然段，超长段落按标点智能拆分。</p>
+    </a>
+    <a class="tool-card" href="indent.html">
+      <div class="ico">📐</div>
+      <h3>首行缩进排版</h3>
+      <p>一键中文首行缩进、清理空行、转换标点，可输出 HTML。</p>
+    </a>
+    <a class="tool-card" href="dedupe.html">
+      <div class="ico">🧹</div>
+      <h3>段落去重</h3>
+      <p>批量删除重复段落，忽略空白差异，支持排序输出。</p>
+    </a>
+    <a class="tool-card" href="shuffle.html">
+      <div class="ico">🔀</div>
+      <h3>段落打乱</h3>
+      <p>随机重排段落顺序，可固定首段/末段，方便抽查与出题。</p>
+    </a>
+    <a class="tool-card" href="links.html">
+      <div class="ico">🤝</div>
+      <h3>友情链接合作</h3>
+      <p>本站友链合作说明与联系方式，欢迎同好站点交换链接。</p>
+    </a>
+  </div>
+
+  <section class="article" style="margin-top:26px">
+    <h2>关于本站</h2>
+    <p>段落（DuanLuo.cn）是一组围绕「段落」打造的在线小工具。无论你是要给 WordPress 博客排版、整理读书笔记，还是要统计文章字数、拆分超长段落、给中文段落加首行缩进，都可以在这里直接完成，无需安装软件、无需注册账号。</p>
+    <p>所有工具都运行在你的浏览器里，输入的文本不会上传到服务器，隐私内容也能放心处理。工具持续更新，如果你有想要的段落处理功能，欢迎通过<a href="links.html">友情链接合作页</a>上的方式告诉我们。</p>
+
+    <h2>常见问题</h2>
+    <h3>这些段落工具是免费的吗？</h3>
+    <p>完全免费，也不需要登录。站点通过友情链接等方式维持运营，正常使用没有任何次数限制。</p>
+    <h3>格式化结果能直接粘贴到 WordPress 吗？</h3>
+    <p>可以。格式化输出的是标准 HTML 片段（h2 / h3 / p 标签），在 WordPress 经典编辑器中切换到「文本」模式粘贴即可；区块编辑器中可粘贴到「自定义 HTML」区块。</p>
+    <h3>我输入的文本会被保存吗？</h3>
+    <p>不会。所有处理都在你的浏览器本地完成，文本不会离开你的设备，刷新页面即清空。</p>
+  </section>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
 
 <script>
-function toggleTheme(){
-    document.documentElement.classList.toggle('dark');
-
-    let dark=document.documentElement.classList.contains('dark');
-    document.getElementById('themeToggle').textContent=dark?'☀️':'🌙';
-
-    localStorage.setItem('theme',dark?'dark':'light');
-}
-
-(function(){
-    if(localStorage.getItem('theme')==='dark'){
-        document.documentElement.classList.add('dark');
-        document.getElementById('themeToggle').textContent='☀️';
-    }
-})();
+/* ===== WordPress 博文格式化（保留原版逻辑，默认输出与旧版一致） ===== */
 
 function smartFormat(){
 
@@ -240,6 +181,7 @@ function smartFormat(){
     let wrapH2=document.getElementById('wrapStrongH2').checked;
     let wrapH3=document.getElementById('wrapStrongH3').checked;
     let addSpace=document.getElementById('addSpace').checked;
+    let numHeadings=document.getElementById('numHeadings').checked;
     let maxLen=parseInt(document.getElementById('maxLen').value)||80;
 
     let out=[];
@@ -270,7 +212,7 @@ function smartFormat(){
         }
 
         // H3
-        if(isLikelyHeading(clean,maxLen)){
+        if(isLikelyHeading(clean,maxLen) || (numHeadings && isNumberedHeading(clean))){
 
             if(addSpace) out.push('&nbsp;');
 
@@ -315,6 +257,14 @@ function isLikelyHeading(text,maxLen){
     return true;
 }
 
+/* 数字序号标题：1. / 1、/ （1）/ 一、/ 第二章 等 */
+function isNumberedHeading(text){
+
+    if(text.length>120) return false;
+
+    return /^(第[一二三四五六七八九十百千万\d]+[章节部分篇]|[一二三四五六七八九十]+[、．.]|\(?\d+\)?[、．.](?!\d)|（\d+）)/.test(text);
+}
+
 function showPreview(html){
     let preview=document.getElementById('preview');
     preview.innerHTML=html;
@@ -323,15 +273,7 @@ function showPreview(html){
 
 function copyOutput(){
     let text=document.getElementById('output').value;
-
-    navigator.clipboard.writeText(text);
-
-    let tip=document.getElementById('copyTip');
-    tip.style.display='inline';
-
-    setTimeout(()=>{
-        tip.style.display='none';
-    },2000);
+    copyText(text, document.getElementById('copyTip'));
 }
 
 function downloadOutput(){

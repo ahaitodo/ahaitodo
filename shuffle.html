@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>段落打乱 - 在线随机重排段落顺序工具 | DuanLuo.cn</title>
+<meta name="description" content="在线段落打乱工具：把段落顺序随机重排，支持按空行或按行分段、固定首段/末段，适合出题、抽查背诵、随机排序等场景。">
+<meta name="keywords" content="段落打乱,随机排序,段落随机排列,随机打乱工具">
+<link rel="canonical" href="https://duanluo.cn/shuffle.html">
+<meta property="og:title" content="段落打乱 - 在线随机重排段落顺序 | DuanLuo.cn">
+<meta property="og:description" content="段落随机重排，可固定首尾段。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/shuffle.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="count.html">段落统计</a>
+      <a href="split.html">拆分合并</a>
+      <a href="indent.html">首行缩进</a>
+      <a href="dedupe.html">段落去重</a>
+      <a href="shuffle.html" class="active">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>段落打乱</h1>
+    <p class="desc">把段落顺序随机重排。适合把文章段落打乱后做排序练习、抽查背诵，或对清单做随机排序。可固定首段、末段不动。</p>
+  </div>
+
+  <section class="card">
+    <div class="opts">
+      <label>分段方式
+        <select id="optMode">
+          <option value="blank" selected>按空行分段（文章段落）</option>
+          <option value="line">按换行分段（每行一条）</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optKeepFirst"> 固定首段不动</label>
+      <label><input type="checkbox" id="optKeepLast"> 固定末段不动</label>
+    </div>
+
+    <p class="field-label">输入文本</p>
+    <textarea id="input" placeholder="粘贴需要打乱顺序的段落..."></textarea>
+
+    <div class="btn-row">
+      <button class="purple" onclick="run()">🔀 打乱一次</button>
+      <button class="gray" onclick="swapIO()">结果放回输入区</button>
+      <button class="gray" onclick="clearAll()">清空</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+
+    <p class="field-label">打乱结果</p>
+    <textarea id="output" placeholder="打乱后的结果..."></textarea>
+
+    <div class="btn-row">
+      <button onclick="copyOut()">复制结果</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+      <button class="purple" onclick="run()">再打乱一次</button>
+    </div>
+  </section>
+
+  <div class="related">
+    其他段落工具：
+    <a href="index.html">WordPress 格式化</a>
+    <a href="count.html">段落统计</a>
+    <a href="split.html">拆分合并</a>
+    <a href="indent.html">首行缩进</a>
+    <a href="dedupe.html">去重</a>
+  </div>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
+
+<script>
+function run(){
+  var raw = document.getElementById('input').value.replace(/\r/g, '');
+  var status = document.getElementById('status');
+
+  if (!raw.trim()) {
+    status.textContent = '请先输入文本';
+    return;
+  }
+
+  var mode = document.getElementById('optMode').value;
+  var keepFirst = document.getElementById('optKeepFirst').checked;
+  var keepLast = document.getElementById('optKeepLast').checked;
+
+  var items;
+  if (mode === 'blank') {
+    items = raw.split(/\n\s*\n/).map(joinSmart).filter(Boolean);
+  } else {
+    items = raw.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+  }
+
+  if (items.length < 2) {
+    status.textContent = '只有 ' + items.length + ' 条，无需打乱';
+    return;
+  }
+
+  var head = [], tail = [], mid = items.slice();
+  if (keepFirst && mid.length) head = [mid.shift()];
+  if (keepLast && mid.length) tail = [mid.pop()];
+
+  // Fisher-Yates 洗牌
+  for (var i = mid.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = mid[i]; mid[i] = mid[j]; mid[j] = tmp;
+  }
+
+  var result = head.concat(mid, tail);
+  var sep = (mode === 'blank') ? '\n\n' : '\n';
+  document.getElementById('output').value = result.join(sep);
+  status.textContent = '共 ' + items.length + ' 条，已随机打乱';
+}
+
+function swapIO(){
+  var out = document.getElementById('output').value;
+  if (!out) return;
+  document.getElementById('input').value = out;
+  document.getElementById('status').textContent = '已把结果放回输入区';
+}
+
+function copyOut(){
+  copyText(document.getElementById('output').value, document.getElementById('copyTip'));
+}
+
+function clearAll(){
+  document.getElementById('input').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('status').textContent = '';
+}
+</script>
+
+</body>
+</html>

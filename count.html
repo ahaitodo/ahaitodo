@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>段落统计 - 在线统计字数/段落数/句数/阅读时长 | DuanLuo.cn</title>
+<meta name="description" content="免费在线段落统计工具：实时统计总字符数、中文字数、英文单词数、段落数、行数、句子数和预计阅读时长，并给出逐段字数明细表。">
+<meta name="keywords" content="段落统计,字数统计,段落计数器,文章字数,阅读时长计算">
+<link rel="canonical" href="https://duanluo.cn/count.html">
+<meta property="og:title" content="段落统计 - 在线统计字数/段落数 | DuanLuo.cn">
+<meta property="og:description" content="实时统计字数、段落数、句数与阅读时长的在线工具。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duanluo.cn/count.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230073aa'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%B6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <h1>段落</h1>
+      <span>DuanLuo.cn</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="count.html" class="active">段落统计</a>
+      <a href="split.html">拆分合并</a>
+      <a href="indent.html">首行缩进</a>
+      <a href="dedupe.html">段落去重</a>
+      <a href="shuffle.html">段落打乱</a>
+      <a href="links.html">友链合作</a>
+    </nav>
+    <button id="themeToggle" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <h1>段落统计计数器</h1>
+    <p class="desc">粘贴或输入文本，实时统计字数、段落数、句数与预计阅读时长，并列出每个段落的字数明细。内容仅在浏览器本地处理。</p>
+  </div>
+
+  <section class="card">
+    <p class="field-label">输入文本</p>
+    <textarea id="input" placeholder="在这里粘贴需要统计的文章或段落..."></textarea>
+
+    <div class="stats-grid">
+      <div class="stat"><b id="sTotal">0</b><span>总字符数</span></div>
+      <div class="stat"><b id="sNoSpace">0</b><span>不含空格字符</span></div>
+      <div class="stat"><b id="sCjk">0</b><span>中文字符</span></div>
+      <div class="stat"><b id="sWords">0</b><span>英文单词</span></div>
+      <div class="stat"><b id="sParas">0</b><span>段落数</span></div>
+      <div class="stat"><b id="sLines">0</b><span>非空行数</span></div>
+      <div class="stat"><b id="sSent">0</b><span>句子数</span></div>
+      <div class="stat"><b id="sRead">—</b><span>预计阅读</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="copyReport()">复制统计报告</button>
+      <span class="copy-tip" id="copyTip">✅ 已复制</span>
+      <button class="gray" onclick="clearAll()">清空</button>
+    </div>
+
+    <p class="field-label">段落明细（字数 / 开头预览）</p>
+    <div class="table-wrap">
+      <table class="detail">
+        <thead>
+          <tr><th style="width:56px">序号</th><th style="width:90px">字数</th><th>开头预览</th></tr>
+        </thead>
+        <tbody id="detailBody">
+          <tr><td colspan="3" style="color:var(--muted)">暂无数据</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="related">
+    其他段落工具：
+    <a href="index.html">WordPress 格式化</a>
+    <a href="split.html">拆分合并</a>
+    <a href="indent.html">首行缩进</a>
+    <a href="dedupe.html">去重</a>
+    <a href="shuffle.html">打乱</a>
+  </div>
+
+  <footer class="site-footer">
+    <!-- FRIEND-LINKS:START -->
+    <div class="friend-links">
+      <h2>友情链接</h2>
+      <ul class="fl-list">
+        <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>
+      </ul>
+      <p class="fl-contact">友链合作请联系：<b>请替换为你的邮箱/QQ/微信</b> ｜ <a href="links.html">友链合作说明</a></p>
+    </div>
+    <!-- FRIEND-LINKS:END -->
+    <p class="copyright">© 2026 <a href="https://duanluo.cn">DuanLuo.cn</a> 段落在线工具 ｜ <a href="links.html">友情链接</a></p>
+  </footer>
+
+</main>
+
+<script>
+var inputEl = document.getElementById('input');
+var lastStats = null;
+
+function calcStats(){
+  var t = inputEl.value;
+  var paras = t.split(/\n\s*\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+
+  var noSpace = t.replace(/\s/g, '');
+  var cjk = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+  var words = (t.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+  var lines = t.split('\n').filter(function(s){ return s.trim(); }).length;
+  // 中文标点整段统计；英文补充只统计句点（! ? 已含在上一条里，避免重复计数）
+  var sent = (t.match(/[。！？!?；;…]+/g) || []).length
+           + (t.match(/\.(?=\s|$)/g) || []).length;
+
+  var readMin = 0;
+  if (cjk || words) {
+    readMin = Math.max(1, Math.ceil(cjk / 300 + words / 200));
+  }
+
+  var stats = {
+    total: t.length,
+    noSpace: noSpace.length,
+    cjk: cjk,
+    words: words,
+    paras: paras.length,
+    lines: lines,
+    sent: sent,
+    readMin: readMin,
+    paraList: paras
+  };
+  return stats;
+}
+
+function render(){
+  var s = calcStats();
+  lastStats = s;
+
+  document.getElementById('sTotal').textContent = s.total;
+  document.getElementById('sNoSpace').textContent = s.noSpace;
+  document.getElementById('sCjk').textContent = s.cjk;
+  document.getElementById('sWords').textContent = s.words;
+  document.getElementById('sParas').textContent = s.paras;
+  document.getElementById('sLines').textContent = s.lines;
+  document.getElementById('sSent').textContent = s.sent;
+  document.getElementById('sRead').textContent = s.readMin ? s.readMin + ' 分钟' : '—';
+
+  var body = document.getElementById('detailBody');
+  if (!s.paraList.length) {
+    body.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">暂无数据</td></tr>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < s.paraList.length; i++) {
+    var p = s.paraList[i];
+    var chars = p.replace(/\s+/g, '').length;
+    var preview = p.replace(/\s+/g, ' ').slice(0, 30);
+    if (p.replace(/\s+/g, '').length > 30) preview += '…';
+    html += '<tr><td class="num">' + (i + 1) + '</td><td class="num">' + chars + '</td><td>' + escapeHtml(preview) + '</td></tr>';
+  }
+  body.innerHTML = html;
+}
+
+function copyReport(){
+  if (!lastStats) return;
+  var s = lastStats;
+  var lines = [
+    '【段落统计报告】',
+    '总字符数：' + s.total,
+    '不含空格字符：' + s.noSpace,
+    '中文字符：' + s.cjk,
+    '英文单词：' + s.words,
+    '段落数：' + s.paras,
+    '非空行数：' + s.lines,
+    '句子数：' + s.sent,
+    '预计阅读：' + (s.readMin ? s.readMin + ' 分钟' : '—'),
+    '（统计自 DuanLuo.cn 段落统计工具）'
+  ];
+  copyText(lines.join('\n'), document.getElementById('copyTip'));
+}
+
+function clearAll(){
+  inputEl.value = '';
+  render();
+}
+
+inputEl.addEventListener('input', render);
+render();
+</script>
+
+</body>
+</html>
