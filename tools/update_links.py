@@ -41,25 +41,24 @@ def render_block(data, ws):
         rows.append('%s    <li><a href="%s" target="_blank" rel="noopener">%s</a></li>' % (indent, url, name))
 
     if not rows:
-        rows.append('%s    <li class="fl-empty">友链虚位以待，欢迎交换（见合作说明）</li>' % indent)
+        rows.append('%s    <li class="fl-empty">友链虚位以待，欢迎交换</li>' % indent)
 
     contact = str(data.get("contact_html", "")).strip()
-    if contact:
-        contact_line = '%s  <p class="fl-contact">%s ｜ <a href="links.html">友链合作说明</a></p>' % (indent, contact)
-    else:
-        contact_line = '%s  <p class="fl-contact"><a href="links.html">友链合作说明</a></p>' % indent
-
-    return "\n".join([
+    lines = [
         indent + "<!-- FRIEND-LINKS:START -->",
         indent + '<div class="friend-links">',
         indent + "  <h2>友情链接</h2>",
         indent + '  <ul class="fl-list">',
         "\n".join(rows),
         indent + "  </ul>",
-        contact_line,
+    ]
+    if contact:
+        lines.append('%s  <p class="fl-contact">%s</p>' % (indent, contact))
+    lines += [
         indent + "</div>",
         indent + "<!-- FRIEND-LINKS:END -->",
-    ])
+    ]
+    return "\n".join(lines)
 
 
 def main():

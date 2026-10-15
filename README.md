@@ -12,7 +12,6 @@
 | `indent.html` | 首行缩进排版：中文首行缩进、清理空行、标点修正，可输出 HTML |
 | `dedupe.html` | 段落去重：删除重复段落/行，忽略空白差异，可排序 |
 | `shuffle.html` | 段落打乱：随机重排段落顺序，可固定首尾段 |
-| `links.html` | 友情链接合作页：现有友链 + 合作说明 + 联系方式 |
 | `assets/style.css` | 全站共享样式（含深色模式变量，改主题色改这里） |
 | `assets/site.js` | 全站共享脚本（主题切换、复制、文本处理公共函数） |
 | `data/friend-links.json` | **友链数据源**（改这里，不用逐页改 HTML） |
@@ -24,11 +23,11 @@
 
 ### 添加 / 修改友情链接
 
-1. 编辑 `data/friend-links.json`：
+1. 编辑 `data/friend-links.json`（`contact_html` 可选，留空则页脚只显示友链列表）：
 
 ```json
 {
-  "contact_html": "友链合作请联系：<b>你的邮箱或QQ</b>",
+  "contact_html": "",
   "links": [
     { "name": "对方站点名称", "url": "https://对方网址.com/" }
   ]
@@ -52,7 +51,7 @@ git push origin main
 推送后 GitHub Pages 自动发布，1~2 分钟内 duanluo.cn 全站页脚的友链区块同步生效。
 
 > 如果暂时没有 Python 环境，也可以直接编辑各 HTML 文件中
-> `<!-- FRIEND-LINKS:START -->` 与 `<!-- FRIEND-LINKS:END -->` 之间的内容（7 个页面都要改）。
+> `<!-- FRIEND-LINKS:START -->` 与 `<!-- FRIEND-LINKS:END -->` 之间的内容（6 个页面都要改）。
 > 用 `python tools/update_links.py --check` 可检查页面与数据源是否一致。
 
 ### 部署
@@ -71,5 +70,5 @@ git push origin main
 
 ## 待办 / 占位
 
-- [ ] **替换联系方式**：`data/friend-links.json` 的 `contact_html`，以及 `links.html` 中「联系方式」一节（两处均需填写真实邮箱/QQ/微信）。
+- [ ] （可选）如需在页脚友链列表下方显示一行合作说明或联系方式，填写 `data/friend-links.json` 的 `contact_html` 后运行 `python tools/update_links.py`。
 - [ ] 收录到搜索引擎后，在百度/必应站长平台提交 `https://duanluo.cn/sitemap.xml`。
