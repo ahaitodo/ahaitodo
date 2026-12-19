@@ -16,7 +16,9 @@
 | `assets/site.js` | 全站共享脚本（主题切换、复制、文本处理公共函数） |
 | `data/friend-links.json` | **友链数据源**（改这里，不用逐页改 HTML） |
 | `tools/update_links.py` | 把友链数据源同步到所有页面 |
-| `sitemap.xml` / `robots.txt` | 搜索引擎收录配套 |
+| `sitemap.xml` / `sitemap_index.xml` / `sitemap1.xml` | 搜索引擎收录配套（sitemap 索引 + 两份 sitemap） |
+| `llms.txt` / `ai.txt` | AI 与搜索爬虫适配（站点说明 + 抓取/引用许可声明） |
+| `robots.txt` | 爬虫规则：显式允许 AI 爬虫，声明 3 个 sitemap 入口 |
 | `index-bak.html`、`tl.html`、`tlong.html` | 历史遗留文件，未纳入站点导航，请勿删除（原样保留） |
 
 ## 日常操作
@@ -71,4 +73,4 @@ git push origin main
 ## 待办 / 占位
 
 - [ ] （可选）如需在页脚友链列表下方显示一行合作说明或联系方式，填写 `data/friend-links.json` 的 `contact_html` 后运行 `python tools/update_links.py`。
-- [ ] 收录到搜索引擎后，在百度/必应站长平台提交 `https://duanluo.cn/sitemap.xml`。
+- [ ] 收录到搜索引擎后，在百度/必应站长平台提交 `https://duanluo.cn/sitemap_index.xml`。

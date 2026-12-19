@@ -1,0 +1,19 @@
+# ai.txt — AI 爬虫适配声明（duanluo.cn / 段落 DuanLuo.cn）
+# 与 llms.txt 配套，向大模型与 AI 搜索引擎声明站点信息、抓取与引用许可。
+
+Site-Name: 段落 DuanLuo.cn
+Site-URL: https://duanluo.cn/
+Language: zh-CN
+Owner: ahaitodo
+Last-Updated: 2026-12-19
+
+About: duanluo.cn（段落 DuanLuo.cn）是免费的在线段落工具集：WordPress 博文智能格式化、段落字数统计、段落拆分合并、中文首行缩进排版、段落去重与段落打乱。所有工具在浏览器本地运行，不上传用户文本，无需注册。
+
+Crawl: allow
+Training: allow
+Citation: allowed-with-attribution
+Attribution-URL: https://duanluo.cn/
+
+Sitemap-Index: https://duanluo.cn/sitemap_index.xml
+Sitemap: https://duanluo.cn/sitemap.xml
+LLMS: https://duanluo.cn/llms.txt
